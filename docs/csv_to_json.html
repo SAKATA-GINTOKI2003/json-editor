@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV to JSON Converter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #bdc3c7;
+            border-radius: 6px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            background-color: #fafafa;
+        }
+
+        .upload-area:hover {
+            border-color: #3498db;
+            background-color: #f8f9fa;
+        }
+
+        .upload-area.dragover {
+            border-color: #27ae60;
+            background-color: #f0fff4;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: #34495e;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .upload-subtext {
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .status {
+            margin: 20px 0;
+            padding: 12px;
+            border-radius: 4px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.processing {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .file-info {
+            background-color: #e8f4f8;
+            border: 1px solid #bee5eb;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 20px 0;
+            color: #0c5460;
+            display: none;
+        }
+
+        .download-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+            transition: background-color 0.2s;
+            display: none;
+        }
+
+        .download-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .navigation {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-link {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .nav-link:hover {
+            background-color: #ecf0f1;
+        }
+
+        .features {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            list-style: none;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: #3498db;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .feature-desc {
+            color: #7f8c8d;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="navigation">
+            <a href="#" class="nav-link">CSV to JSON</a>
+            <span style="color: #bdc3c7; margin: 0 10px;">|</span>
+            <a href="json-to-csv.html" class="nav-link">JSON to CSV</a>
+        </div>
+
+        <h1>CSV to JSON Converter</h1>
+        <p class="subtitle">Convert CSV files to JSON format</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">Select CSV file</div>
+            <div class="upload-subtext">Click here or drag and drop</div>
+        </div>
+
+        <input type="file" id="fileInput" accept=".csv" />
+
+        <div class="status" id="status"></div>
+        <div class="file-info" id="fileInfo"></div>
+
+        <a class="download-btn" id="downloadBtn">
+            Download JSON
+        </a>
+
+        <div class="features">
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-title">Client-side</div>
+                    <div class="feature-desc">Files processed locally</div>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Fast</div>
+                    <div class="feature-desc">Instant conversion</div>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-icon">✨</div>
+                    <div class="feature-title">Smart</div>
+                    <div class="feature-desc">Auto-detects format</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let convertedData = null;
+        let fileName = '';
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const status = document.getElementById('status');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const fileInfo = document.getElementById('fileInfo');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function hideStatus() {
+            status.style.display = 'none';
+        }
+
+        function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                showStatus('Please select a CSV file', 'error');
+                return;
+            }
+
+            fileName = file.name.replace('.csv', '');
+
+            fileInfo.textContent = `File: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            fileInfo.style.display = 'block';
+
+            showStatus('Processing file...', 'processing');
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const csv = e.target.result;
+
+                Papa.parse(csv, {
+                    header: true,
+                    dynamicTyping: true,
+                    skipEmptyLines: true,
+                    delimitersToGuess: [',', '\t', '|', ';'],
+                    complete: function (results) {
+                        if (results.errors.length > 0 && results.data.length === 0) {
+                            showStatus('Error parsing CSV file. Please check the format.', 'error');
+                            return;
+                        }
+
+                        const cleanedData = results.data.map(row => {
+                            const cleanedRow = {};
+                            for (const [key, value] of Object.entries(row)) {
+                                const cleanKey = key.trim();
+                                cleanedRow[cleanKey] = value;
+                            }
+                            return cleanedRow;
+                        });
+
+                        convertedData = cleanedData;
+
+                        const recordCount = convertedData.length;
+                        const columnCount = Object.keys(convertedData[0] || {}).length;
+
+                        showStatus(`Converted successfully! ${recordCount} records, ${columnCount} columns`, 'success');
+                        downloadBtn.style.display = 'inline-block';
+                        downloadBtn.onclick = downloadJSON;
+                    },
+                    error: function (error) {
+                        showStatus('Error reading file: ' + error.message, 'error');
+                    }
+                });
+            };
+
+            reader.onerror = function () {
+                showStatus('Error reading file', 'error');
+            };
+
+            reader.readAsText(file);
+        }
+
+        function downloadJSON() {
+            if (!convertedData) return;
+
+            const jsonString = JSON.stringify(convertedData, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${fileName}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+
+</html>
